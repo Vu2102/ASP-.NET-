@@ -1,4 +1,6 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+
 namespace buoi7SQL
 {
     public class Program
@@ -9,6 +11,9 @@ namespace buoi7SQL
             var connectionString = builder.Configuration.GetConnectionString("buoi7SQLContext") ?? throw new InvalidOperationException("Connection string 'buoi7SQLContext' not found.");
 
             builder.Services.AddDbContext<buoi7SQLContext>(options => options.UseSqlServer(connectionString));
+            builder.Services.AddIdentity<IdentityUser, IdentityRole>()
+                            .AddEntityFrameworkStores<buoi7SQLContext>()
+                            .AddDefaultTokenProviders();
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
@@ -25,7 +30,7 @@ namespace buoi7SQL
 
             app.UseHttpsRedirection();
             app.UseRouting();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();
