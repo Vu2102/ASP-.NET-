@@ -1,40 +1,110 @@
-@model IEnumerable<buoi6.Models.Movie>
+@model PaginatedList<buoi6.Models.Movie>
 
 @{
     ViewData["Title"] = "Index";
+    var currentSort = ViewData["CurrentSort"] as string;
+    var currentFilter = ViewData["CurrentFilter"] as string;
+    var currentGenreId = ViewData["CurrentGenreId"] as int?;
 }
 
-<h1>Index</h1>
+<h1>Movies</h1>
 
-<p>
-    <a asp-action="Create">Create New</a>
-</p>
-<table class="table">
+<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+    <a asp-action="Create" class="btn btn-primary">Create New</a>
+
+    <form asp-action="Index" method="get" class="d-flex align-items-center gap-2 flex-wrap">
+        <input type="hidden" name="sortOrder" value="@currentSort" />
+        <input type="text"
+               name="searchString"
+               value="@currentFilter"
+               class="form-control"
+               style="width: 240px;"
+               placeholder="Tìm theo tên phim hoặc thể loại..." />
+        <select name="genreId" asp-items="ViewBag.Genres" class="form-select" style="width: 180px;">
+            <option value="">-- Tất cả thể loại --</option>
+        </select>
+        <button type="submit" class="btn btn-outline-primary">Tìm kiếm</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Đặt lại</a>
+    </form>
+</div>
+
+<table class="table table-striped table-hover">
     <thead>
         <tr>
             <th>
-                @Html.DisplayNameFor(model => model.Title)
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewData["TitleSortParm"]"
+                   asp-route-currentFilter="@currentFilter"
+                   asp-route-genreId="@currentGenreId"
+                   class="text-decoration-none">
+                    Title
+                    @if (string.IsNullOrEmpty(currentSort))
+                    {
+                        <span>▲</span>
+                    }
+                    else if (currentSort == "title_desc")
+                    {
+                        <span>▼</span>
+                    }
+                </a>
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.ReleaseDate)
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewData["DateSortParm"]"
+                   asp-route-currentFilter="@currentFilter"
+                   asp-route-genreId="@currentGenreId"
+                   class="text-decoration-none">
+                    ReleaseDate
+                    @if (currentSort == "Date")
+                    {
+                        <span>▲</span>
+                    }
+                    else if (currentSort == "date_desc")
+                    {
+                        <span>▼</span>
+                    }
+                </a>
             </th>
             <th>
-                @Html.DisplayNameFor(model => model.Genre)
+                <a asp-action="Index"
+                   asp-route-sortOrder="@ViewData["GenreSortParm"]"
+                   asp-route-currentFilter="@currentFilter"
+                   asp-route-genreId="@currentGenreId"
+                   class="text-decoration-none">
+                    Genre
+                    @if (currentSort == "Genre")
+                    {
+                        <span>▲</span>
+                    }
+                    else if (currentSort == "genre_desc")
+                    {
+                        <span>▼</span>
+                    }
+                </a>
             </th>
             <th></th>
         </tr>
     </thead>
     <tbody>
-@foreach (var item in Model) {
+@if (!Model.Any())
+{
+        <tr>
+            <td colspan="4" class="text-center text-muted">Không tìm thấy phim nào.</td>
+        </tr>
+}
+else
+{
+    @foreach (var item in Model)
+    {
         <tr>
             <td>
-                @Html.DisplayFor(model => item.Title)
+                @Html.DisplayFor(modelItem => item.Title)
             </td>
             <td>
-                @Html.DisplayFor(model => item.ReleaseDate)
+                @Html.DisplayFor(modelItem => item.ReleaseDate)
             </td>
             <td>
-                @Html.DisplayFor(model => item.Genre.Name)
+                @(item.Genre?.Name)
             </td>
             <td>
                 <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
@@ -42,6 +112,53 @@
                 <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
             </td>
         </tr>
+    }
 }
     </tbody>
 </table>
+
+<div class="d-flex justify-content-between align-items-center mt-3">
+    <div class="text-muted">
+        Trang @Model.PageIndex / @Model.TotalPages (Tổng: @Model.TotalCount phim)
+    </div>
+
+    <nav aria-label="Movie pagination">
+        <ul class="pagination mb-0">
+            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-sortOrder="@currentSort"
+                   asp-route-pageNumber="@(Model.PageIndex - 1)"
+                   asp-route-currentFilter="@currentFilter"
+                   asp-route-genreId="@currentGenreId">
+                    Trước
+                </a>
+            </li>
+
+            @for (int i = 1; i <= Model.TotalPages; i++)
+            {
+                <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-sortOrder="@currentSort"
+                       asp-route-pageNumber="@i"
+                       asp-route-currentFilter="@currentFilter"
+                       asp-route-genreId="@currentGenreId">
+                        @i
+                    </a>
+                </li>
+            }
+
+            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                <a class="page-link"
+                   asp-action="Index"
+                   asp-route-sortOrder="@currentSort"
+                   asp-route-pageNumber="@(Model.PageIndex + 1)"
+                   asp-route-currentFilter="@currentFilter"
+                   asp-route-genreId="@currentGenreId">
+                    Sau
+                </a>
+            </li>
+        </ul>
+    </nav>
+</div>

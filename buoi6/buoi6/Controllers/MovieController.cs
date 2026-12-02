@@ -14,10 +14,64 @@ public class MovieController : Controller
     }
 
     // GET: MOVIES
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index(
+        string? sortOrder,
+        string? currentFilter,
+        string? searchString,
+        int? genreId,
+        int? pageNumber)
     {
-        var movies = await _context.Movie.Include(m => m.Genre).ToListAsync();
-        return View(await _context.Movie.ToListAsync());
+        ViewData["CurrentSort"] = sortOrder;
+        ViewData["TitleSortParm"] = string.IsNullOrEmpty(sortOrder) ? "title_desc" : "";
+        ViewData["DateSortParm"] = sortOrder == "Date" ? "date_desc" : "Date";
+        ViewData["GenreSortParm"] = sortOrder == "Genre" ? "genre_desc" : "Genre";
+
+        if (searchString != null)
+        {
+            pageNumber = 1;
+        }
+        else
+        {
+            searchString = currentFilter;
+        }
+
+        ViewData["CurrentFilter"] = searchString;
+        ViewData["CurrentGenreId"] = genreId;
+        ViewData["Genres"] = new SelectList(
+            await _context.Genre.OrderBy(g => g.Name).ToListAsync(),
+            "GenreId",
+            "Name",
+            genreId);
+
+        var movies = _context.Movie
+            .Include(m => m.Genre)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchString))
+        {
+            var keyword = searchString.Trim();
+            movies = movies.Where(m =>
+                (m.Title != null && m.Title.Contains(keyword)) ||
+                (m.Genre != null && m.Genre.Name != null && m.Genre.Name.Contains(keyword)));
+        }
+
+        if (genreId.HasValue)
+        {
+            movies = movies.Where(m => m.GenreId == genreId.Value);
+        }
+
+        movies = sortOrder switch
+        {
+            "title_desc" => movies.OrderByDescending(m => m.Title),
+            "Date" => movies.OrderBy(m => m.ReleaseDate),
+            "date_desc" => movies.OrderByDescending(m => m.ReleaseDate),
+            "Genre" => movies.OrderBy(m => m.Genre != null ? m.Genre.Name : string.Empty),
+            "genre_desc" => movies.OrderByDescending(m => m.Genre != null ? m.Genre.Name : string.Empty),
+            _ => movies.OrderBy(m => m.Title)
+        };
+
+        const int pageSize = 5;
+        return View(await PaginatedList<Movie>.CreateAsync(movies.AsNoTracking(), pageNumber ?? 1, pageSize));
     }
 
     // GET: MOVIES/Details/5

@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("buoi3")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+29ce00bf68055937e669bf148313e9d14f89c616")]
 [assembly: System.Reflection.AssemblyProductAttribute("buoi3")]
 [assembly: System.Reflection.AssemblyTitleAttribute("buoi3")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

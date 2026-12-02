@@ -1,0 +1,90 @@
+@model IEnumerable<buoi7SQL.Models.Moview>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+<form asp-action="Index" method="get">
+    <input type="text" name="searchString" value="@ViewBag.SearchString" placeholder="nhập Movie cần tìm....." />
+    <input type="hidden" name="sapxep" value="@ViewBag.SapXep" /> <!-- giữ trạng thái sắp xếp khi tìm kiếm -->
+    <button type="submit">Search</button>
+    <a asp-action="Index">Quay lại danh sách</a>
+</form>
+
+<p>
+    Sắp xếp:
+    <a asp-action="Index"
+       asp-route-searchString="@ViewBag.SearchString"
+       asp-route-sapxep="id_asc">ID tăng</a> |
+
+    <a asp-action="Index"
+       asp-route-searchString="@ViewBag.SearchString"
+       asp-route-sapxep="id_desc">ID giảm</a> |
+
+    <a asp-action="Index"
+       asp-route-searchString="@ViewBag.SearchString"
+       asp-route-sapxep="name_asc">Name A-Z</a> |
+
+    <a asp-action="Index"
+       asp-route-searchString="@ViewBag.SearchString"
+       asp-route-sapxep="name_desc">Name Z-A</a>
+</p>
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ReleaseDate)
+            </th>
+      
+            <th>
+                @Html.DisplayNameFor(model => model.Genre.Name)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.ReleaseDate)
+            </td>
+         
+            <td>
+                @Html.DisplayFor(model => item.Genre.Name)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+<div>
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                    <a class="page-link"
+                       asp-action="Index"
+                       asp-route-pageNumber="@i"
+                       asp-route-searchString="@ViewBag.SearchString"
+                       asp-route-sapxep="@ViewBag.SapXep">
+                        @i
+                    </a>
+                </li>
+            }
+        </ul>
+    </nav>

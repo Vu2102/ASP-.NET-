@@ -1,0 +1,47 @@
+@model IEnumerable<ontapkt2.Models.Category>
+
+@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Index</h1>
+<form asp-action="Index" method="get">
+    <p>
+        <input type="text" name="searchString" value="@ViewData["CurrentFilter"]" />
+        <input type="hidden" name="currentFilter" value="@ViewData["CurrentFilter"]" />
+        <input type="submit" value="Search" />
+    </p>
+</form>
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.cname)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.mota)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(model => item.cname)
+            </td>
+            <td>
+                @Html.DisplayFor(model => item.mota)
+            </td>
+            <td>
+                <a asp-action="Edit" asp-route-id="@item.cid">Edit</a> |
+                <a asp-action="Details" asp-route-id="@item.cid">Details</a> |
+                <a asp-action="Delete" asp-route-id="@item.cid">Delete</a>
+            </td>
+        </tr>
+}
+    </tbody>
+</table>

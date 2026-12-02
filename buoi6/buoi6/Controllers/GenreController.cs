@@ -13,9 +13,42 @@ public class GenreController : Controller
     }
 
     // GET: GENRES
-    public async Task<IActionResult> Index()    
+    public async Task<IActionResult> Index(
+        string? sortOrder,
+        string? currentFilter,
+        string? searchString,
+        int? pageNumber)
     {
-        return View(await _context.Genre.ToListAsync());
+        ViewData["CurrentSort"] = sortOrder;
+        ViewData["NameSortParm"] = string.IsNullOrEmpty(sortOrder) ? "name_desc" : "";
+
+        if (searchString != null)
+        {
+            pageNumber = 1;
+        }
+        else
+        {
+            searchString = currentFilter;
+        }
+
+        ViewData["CurrentFilter"] = searchString;
+
+        var genres = _context.Genre.AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(searchString))
+        {
+            var keyword = searchString.Trim();
+            genres = genres.Where(g => g.Name != null && g.Name.Contains(keyword));
+        }
+
+        genres = sortOrder switch
+        {
+            "name_desc" => genres.OrderByDescending(g => g.Name),
+            _ => genres.OrderBy(g => g.Name)
+        };
+
+        const int pageSize = 5;
+        return View(await PaginatedList<Genre>.CreateAsync(genres.AsNoTracking(), pageNumber ?? 1, pageSize));
     }
 
     // GET: GENRES/Details/5
